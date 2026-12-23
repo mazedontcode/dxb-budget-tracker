@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Budget Tracker</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Budget">
+<meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#121018" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>Budget Tracker</h1>
+  <nav id="tabs">
+    <button data-view="dashboard">Dashboard</button>
+    <button data-view="transactions">Transactions</button>
+    <button data-view="budgets">Budgets</button>
+    <button data-view="recurring">Recurring</button>
+    <button data-view="goals">Goals</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+  <label class="month">Month <input type="month" id="month"></label>
+</header>
+<p id="banner" role="status"></p>
+<main id="main"></main>
+<div id="tip" hidden></div>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
