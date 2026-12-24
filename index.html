@@ -9,14 +9,15 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Budget">
-<meta name="theme-color" content="#f7f1e8" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121018" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0b0f17">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header>
-  <h1>Budget Tracker</h1>
-  <nav id="tabs">
+<div class="shell">
+<aside>
+  <h1>Ledger</h1>
+  <nav id="tabs" aria-label="Sections">
     <button data-view="dashboard">Dashboard</button>
     <button data-view="transactions">Transactions</button>
     <button data-view="budgets">Budgets</button>
@@ -24,10 +25,17 @@
     <button data-view="goals">Goals</button>
     <button data-view="settings">Settings</button>
   </nav>
-  <label class="month">Month <input type="month" id="month"></label>
-</header>
-<p id="banner" role="status"></p>
-<main id="main"></main>
+</aside>
+<div class="content">
+  <header>
+    <label class="month">Month <input type="month" id="month"></label>
+    <div class="more"><button data-view="recurring">Recurring</button><button data-view="settings">Settings</button></div>
+  </header>
+  <p id="banner" role="status"></p>
+  <main id="main"></main>
+</div>
+</div>
+<button id="add" data-view="transactions" aria-label="Add transaction">+</button>
 <div id="tip" hidden></div>
 <script src="store.js"></script>
 <script src="app.js"></script>

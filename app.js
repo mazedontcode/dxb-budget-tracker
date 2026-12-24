@@ -6,8 +6,7 @@ const addMonths = (ym, n) => { const [y, m] = ym.split('-').map(Number); const d
 const monthName = (ym, style = 'short') => new Date(`${ym}-01T00:00`).toLocaleString('en', { month: style });
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const num = (v) => Math.round((Number(v) || 0) * 100) / 100;
-const ICONS = { Salary: '💼', 'Other income': '🪙', Rent: '🏠', Groceries: '🛒', Transport: '🚕', Dining: '🍽️', Utilities: '💡', Shopping: '🛍️', Health: '🩺', Education: '📚', Entertainment: '🎭' };
-const label = (c) => `<span aria-hidden="true">${ICONS[c] || '✨'}</span> ${esc(c)}`;
+const label = (c) => esc(c);
 
 const CURRENCIES = ['AED', 'USD', 'EUR', 'GBP', 'INR', 'SAR', 'QAR', 'KWD', 'OMR', 'BHD', 'PKR', 'PHP', 'EGP'];
 const DEFAULT_CATEGORIES = 'Salary, Other income, Rent, Groceries, Transport, Dining, Utilities, Shopping, Health, Education, Entertainment, Other';
@@ -137,7 +136,7 @@ function trendChart(month) {
     <details><summary class="note">Show as table</summary><table><tr><th>Month</th><th class="num">Income</th><th class="num">Spending</th></tr>${values.map((v) => `<tr><td>${monthName(v.m)} ${v.m.slice(0, 4)}</td><td class="num">${money(v.income)}</td><td class="num">${money(v.expense)}</td></tr>`).join('')}</table></details>`;
 }
 
-const goalMeter = (g, controls) => meter(`🎯 ${esc(g.name)}`, `${money(g.saved)} of ${money(g.target)} (${g.target ? Math.round((g.saved / g.target) * 100) : 0}%)${g.deadline ? ` · by ${esc(g.deadline)}` : ''} ${controls}`, g.target ? g.saved / g.target : 0);
+const goalMeter = (g, controls) => meter(esc(g.name), `${money(g.saved)} of ${money(g.target)} (${g.target ? Math.round((g.saved / g.target) * 100) : 0}%)${g.deadline ? ` · by ${esc(g.deadline)}` : ''} ${controls}`, g.target ? g.saved / g.target : 0);
 
 const views = {
   dashboard(month) {
@@ -145,11 +144,14 @@ const views = {
     const byCategory = {};
     rows.filter((t) => t.type === 'expense').forEach((t) => { byCategory[t.category] = num((byCategory[t.category] || 0) + t.amount); });
     const sorted = Object.entries(byCategory).sort((a, b) => b[1] - a[1]);
-    return `<div class="tiles">${[['Income', income], ['Spending', expense], ['Balance', num(income - expense)]].map(([l, v]) => `<div class="card tile"><span>${l} in ${monthName(month, 'long')}</span><b>${money(v)}</b></div>`).join('')}</div>
-      <div class="grid"><section class="card"><h2>Spending by category</h2>${sorted.map(([c, v]) => meter(label(c), `${money(v)} · ${Math.round((v / expense) * 100)}%`, v / sorted[0][1], 'expense')).join('') || '<p class="empty">No spending this month.</p>'}</section>
-      <section class="card"><h2>Last 6 months</h2>${trendChart(month)}</section>
-      <section class="card"><h2>Budgets</h2>${budgetMeters(month)}</section>
-      <section class="card"><h2>Savings goals</h2>${data.Goals.map((g) => goalMeter(g, '')).join('') || '<p class="empty">No goals yet.</p>'}</section></div>`;
+    const saved = num(data.Goals.reduce((sum, g) => sum + g.saved, 0));
+    const recent = [...rows].sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
+    const stats = [['Balance', num(income - expense), 'balance'], ['Income', income, 'income'], ['Spending', expense, 'expense'], ['Saved to goals', saved, 'saved']];
+    return `<div class="tiles">${stats.map(([l, v, cls]) => `<div class="card tile ${cls}"><span>${l}</span><b>${money(v)}</b></div>`).join('')}</div>
+      <div class="grid"><section class="card"><h2>Cash flow, six months</h2>${trendChart(month)}</section>
+      <section class="card"><h2>By category</h2>${sorted.map(([c, v]) => meter(label(c), `${money(v)} · ${Math.round((v / expense) * 100)}%`, v / sorted[0][1], 'expense')).join('') || '<p class="empty">No spending this month.</p>'}</section>
+      <section class="card"><h2>Recent entries</h2>${recent.map((t) => `<div class="entry"><span class="note">${Number(t.date.slice(8))} ${monthName(t.date.slice(0, 7))}</span><span>${label(t.category)}</span><span class="num">${t.type === 'income' ? '+' : '−'}${money(t.amount)}</span></div>`).join('') || '<p class="empty">Nothing recorded this month.</p>'}<button class="small" data-view="transactions">View all</button></section>
+      <section class="card"><h2>Budgets</h2>${budgetMeters(month)}</section></div>`;
   },
   transactions(month) {
     const t = data.Transactions.find((x) => x.id === editing) || {};
@@ -186,13 +188,16 @@ const views = {
 
 function render() {
   $('#tip').hidden = true;
-  document.querySelectorAll('#tabs button').forEach((b) => b.toggleAttribute('aria-current', b.dataset.view === view));
+  document.querySelectorAll('[data-view]:not(#add)').forEach((b) => b.toggleAttribute('aria-current', b.dataset.view === view));
   $('#main').innerHTML = views[view]($('#month').value);
 }
 
 $('#month').value = today().slice(0, 7);
 $('#month').addEventListener('change', (e) => { if (!e.target.value) e.target.value = today().slice(0, 7); editing = null; render(); });
-$('#tabs').addEventListener('click', (e) => { if (e.target.dataset.view) { view = e.target.dataset.view; editing = null; render(); } });
+document.addEventListener('click', (e) => {
+  const next = e.target.closest('[data-view]')?.dataset.view;
+  if (next) { view = next; editing = null; render(); scrollTo(0, 0); }
+});
 
 $('#main').addEventListener('click', (e) => {
   const el = e.target.closest('button');
